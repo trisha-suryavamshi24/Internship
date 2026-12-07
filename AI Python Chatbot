@@ -1,0 +1,99 @@
+# 1. DICTIONARIES FOR DEFINITIONS AND EXAMPLES
+meanings = {
+    "python": "Python is an easy-to-learn programming language used for software and AI.",
+    "variable": "A variable stores a value in memory using a name.",
+    "datatype": "Data types tell Python what kind of data is stored, like int, float, or str.",
+    "casting": "Type casting converts one data type into another, like int('5').",
+    "string": "A string is text written inside single or double quotes.",
+    "list": "A list stores multiple items in order and can be changed.",
+    "tuple": "A tuple stores multiple items in order, but cannot be changed.",
+    "dictionary": "A dictionary stores data in key-value pairs.",
+    "set": "A set stores unique items without duplicates.",
+    "loop": "A loop repeats a block of code multiple times.",
+    "for": "A for loop repeats code for each item in a sequence.",
+    "while": "A while loop runs as long as a condition is True.",
+    "function": "A function is a reusable block of code created using 'def'.",
+    "lambda": "A lambda is a small one-line function without a name.",
+    "oops": "OOP organizes code using classes and objects.",
+    "class": "A class is a design or template used to create objects.",
+    "inheritance": "Inheritance lets a child class use features of a parent class.",
+    "exception": "Exception handling uses try and except to prevent program crashes.",
+    "file": "File handling lets you read and write data to files.",
+    "module": "A module is a Python file with code you can import and reuse."
+}
+
+code_snippets = {
+    "python": "print('Welcome to Python!')",
+    "variable": "city = 'Bengaluru'\nprint(city)",
+    "datatype": "x = 10\nprint(type(x))",
+    "casting": "a = int('25')\nprint(a + 5)",
+    "string": "word = 'Coding'\nprint(word.lower())",
+    "list": "items = [1, 2, 3]\nitems.append(4)\nprint(items)",
+    "tuple": "days = ('Mon', 'Tue')\nprint(days[0])",
+    "dictionary": "marks = {'Math': 90, 'Science': 85}\nprint(marks['Math'])",
+    "set": "nums = {1, 2, 2, 3}\nprint(nums)",
+    "loop": "for x in range(3):\n    print('Hi')",
+    "for": "for n in [10, 20, 30]:\n    print(n)",
+    "while": "i = 1\nwhile i <= 3:\n    print(i)\n    i += 1",
+    "function": "def add(a, b):\n    return a + b\nprint(add(3, 4))",
+    "lambda": "cube = lambda x: x * x * x\nprint(cube(2))",
+    "oops": "class Dog:\n    breed = 'Labrador'\nd = Dog()\nprint(d.breed)",
+    "class": "class Book:\n    pages = 120\nb = Book()\nprint(b.pages)",
+    "inheritance": "class A:\n    def show(self):\n        print('Parent')\nclass B(A):\n    pass\nB().show()",
+    "exception": "try:\n    print(5 / 0)\nexcept:\n    print('Error occurred')",
+    "file": "f = open('demo.txt', 'w')\nf.write('Hello')\nf.close()",
+    "module": "import random\nprint(random.randint(1, 5))"
+}
+
+# 2. FUNCTION TO SHOW TOPICS
+def print_menu():
+    print("\n--- PYTHON STUDY TOPICS ---")
+    print("1. Basics: python, variable, datatype, casting")
+    print("2. Collections: string, list, tuple, dictionary, set")
+    print("3. Control Flow: loop, for, while")
+    print("4. Functions & OOP: function, lambda, oops, class, inheritance")
+    print("5. Extra: exception, file, module")
+    print("Type 'topics' to see this list again, or 'bye' to quit.\n")
+
+# 3. MAIN CHATBOT FUNCTION
+def run_bot():
+    count = 0
+    print("========================================")
+    print("       AI PYTHON CHATBOT         ")
+    print("========================================")
+    print_menu()
+
+    while True:
+        user_msg = input("Ask a topic: ").lower().strip()
+
+        if user_msg == "bye":
+            print("\nBot: Bye! You asked", count, "questions today.")
+            break
+
+        elif user_msg == "":
+            print("Bot: Please type a topic name.\n")
+
+        elif user_msg in ["hi", "hello"]:
+            print("Bot: Hi! Enter any Python topic from the list.\n")
+
+        elif user_msg == "topics":
+            print_menu()
+
+        else:
+            count += 1
+            found = False
+
+            for topic in meanings:
+                if topic in user_msg:
+                    print("\nBot:", meanings[topic])
+                    print("Example:")
+                    print(code_snippets[topic])
+                    print()
+                    found = True
+                    break
+
+            if not found:
+                print("Bot: Topic not found. Type 'topics' to see valid words.\n")
+
+# 4. RUN THE PROGRAM
+run_bot()
