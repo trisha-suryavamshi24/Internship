@@ -1,0 +1,126 @@
+import os
+import fitz
+import pandas as pd
+import matplotlib.pyplot as plt
+from docx import Document
+from google.colab import files
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+#Setup Resume directory and upload files
+os.makedirs("resumes", exist_ok=True)
+for f in os.listdir("resumes"):
+    os.remove(os.path.join("resumes", f))
+
+print("Upload your resumes:")
+uploaded_files = files.upload()
+for filename, content in uploaded_files.items():
+    with open(os.path.join("resumes", filename), "wb") as f:
+        f.write(content)
+print("Resumes uploaded successfully!\n")
+
+#Resume text extraction function
+def read_resume(path):
+    text = ""
+    if path.endswith(".pdf"):
+        pdf = fitz.open(path)
+        for page in pdf:
+            text += page.get_text()
+        pdf.close()
+    elif path.endswith(".docx"):
+        doc = Document(path)
+        for paragraph in doc.paragraphs:
+            text += paragraph.text + " "
+    elif path.endswith(".txt"):
+        with open(path, "r", encoding="utf-8", errors="ignore") as file:
+            text = file.read()
+    return text
+
+resume_names = []
+resume_texts = []
+for filename in os.listdir("resumes"):
+    path = os.path.join("resumes", filename)
+    if filename.lower().endswith((".pdf", ".docx", ".txt")):
+        text = read_resume(path)
+        if text.strip():
+            resume_names.append(filename)
+            resume_texts.append(text)
+
+print("Total resumes extracted:", len(resume_texts))
+if not resume_texts:
+    raise ValueError("Please upload valid resumes.")
+
+#Input Job Description and Extract Skills
+job_description = input("\nEnter the job description: ")
+print("Job description received!\n")
+
+skills = [
+    "python", "java", "sql", "excel",
+    "machine learning", "deep learning",
+    "power bi", "tableau", "pandas",
+    "numpy", "data analysis", "statistics",
+    "html", "css", "javascript",
+    "communication", "problem solving"
+]
+
+job_skills = []
+for skill in skills:
+    if skill in job_description.lower():
+        job_skills.append(skill)
+print("Required skills:", job_skills)
+
+#TF-IDF and Cosine Similarity Calculation
+all_text = [job_description] + resume_texts
+tfidf = TfidfVectorizer(stop_words="english")
+matrix = tfidf.fit_transform(all_text)
+similarity_scores = cosine_similarity(matrix[0:1], matrix[1:]).flatten()
+print("\nResume similarity calculated successfully!")
+
+#Score generation based on Skills and Similarity
+results = []
+for i, resume in enumerate(resume_texts):
+    resume_lower = resume.lower()
+    matched = []
+    missing = []
+    for skill in job_skills:
+        if skill in resume_lower:
+            matched.append(skill)
+        else:
+            missing.append(skill)
+            
+    if job_skills:
+        skill_score = (len(matched) / len(job_skills)) * 100
+    else:
+        skill_score = 0
+        
+    final_score = (similarity_scores[i] * 60) + (skill_score * 0.40)
+    results.append({
+        "Candidate": resume_names[i],
+        "Similarity Score": round(similarity_scores[i] * 100, 2),
+        "Skill Score": round(skill_score, 2),
+        "Final Score": round(final_score, 2),
+        "Matched Skills": ", ".join(matched),
+        "Missing Skills": ", ".join(missing)
+    })
+print("Candidate scores generated!\n")
+
+#Create Results DataFrame, Display and Save
+result_df = pd.DataFrame(results)
+result_df = result_df.sort_values(by="Final Score", ascending=False)
+result_df.insert(0, "Rank", range(1, len(result_df) + 1))
+
+display(result_df)
+
+#Visualization
+plt.figure(figsize=(10, 5))
+plt.bar(result_df["Candidate"], result_df["Final Score"])
+plt.xlabel("Candidates")
+plt.ylabel("Match Score")
+plt.title("AI Resume Screening Results")
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.show()
+
+#Download results CSV
+result_df.to_csv("Resume_Screening_Results.csv", index=False)
+files.download("Resume_Screening_Results.csv")
